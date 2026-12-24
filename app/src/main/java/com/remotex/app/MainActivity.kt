@@ -92,7 +92,7 @@ private fun RemoteXApp() {
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                     RemoteKey("●", "TV/RADIO", Modifier.weight(1f)) { send(RemoteCommand.TV_RADIO) }
-                    RemoteKey("0", "", Modifier.weight(1f)) { lastAction = "Number 0 selected · transport not connected" }
+                    RemoteKey("0", "", Modifier.weight(1f)) { send(RemoteCommand.DIGIT_0) }
                     RemoteKey("●", "REMINDER", Modifier.weight(1f)) { send(RemoteCommand.REMINDER) }
                 }
                 Spacer(Modifier.height(15.dp))
@@ -125,7 +125,7 @@ private fun RemoteXApp() {
                 }
                 Spacer(Modifier.height(15.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RemoteKey("＋\nVOL\n－", "", Modifier.weight(1f).height(142.dp), rounded = 30.dp, fontSize = 22) { send(RemoteCommand.VOLUME_UP) }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { RemoteKey("＋", "VOL", Modifier.fillMaxWidth(), rounded = 30.dp, fontSize = 20) { send(RemoteCommand.VOLUME_UP) }; Spacer(Modifier.height(8.dp)); RemoteKey("－", "", Modifier.fillMaxWidth(), rounded = 30.dp, fontSize = 20) { send(RemoteCommand.VOLUME_DOWN) } }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         RemoteKey("LANG", "", Modifier.fillMaxWidth()) { send(RemoteCommand.LANGUAGE) }
                         Spacer(Modifier.height(7.dp))
@@ -133,7 +133,7 @@ private fun RemoteXApp() {
                         Spacer(Modifier.height(7.dp))
                         RemoteKey("REC", "", Modifier.fillMaxWidth()) { send(RemoteCommand.RECORD) }
                     }
-                    RemoteKey("⌃\nCH\n⌄", "", Modifier.weight(1f).height(142.dp), rounded = 30.dp, fontSize = 22) { send(RemoteCommand.CHANNEL_UP) }
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { RemoteKey("⌃", "CH", Modifier.fillMaxWidth(), rounded = 30.dp, fontSize = 20) { send(RemoteCommand.CHANNEL_UP) }; Spacer(Modifier.height(8.dp)); RemoteKey("⌄", "", Modifier.fillMaxWidth(), rounded = 30.dp, fontSize = 20) { send(RemoteCommand.CHANNEL_DOWN) } }
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -142,8 +142,8 @@ private fun RemoteXApp() {
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFFC94C55)) { send(RemoteCommand.RED) }
-                    RemoteKey("◀◀", "REW", Modifier.weight(1f), accent = Color(0xFFE3C344)) { send(RemoteCommand.REWIND) }
-                    RemoteKey("▶▶", "FF", Modifier.weight(1f), accent = Color(0xFF315CCB)) { send(RemoteCommand.FAST_FORWARD) }
+                    RemoteKey("◀◀", "REW", Modifier.weight(1f)) { send(RemoteCommand.REWIND) }
+                    RemoteKey("▶▶", "FF", Modifier.weight(1f)) { send(RemoteCommand.FAST_FORWARD) }
                     RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFF18A77B)) { send(RemoteCommand.GREEN) }
                 }
                 Spacer(Modifier.height(26.dp))
@@ -164,7 +164,7 @@ private fun RemoteXApp() {
                 textAlign = TextAlign.Center
             )
             Spacer(Modifier.height(10.dp))
-            Text("BUTTONS ARE VISUAL ONLY · CONTROL TRANSPORT NOT CONNECTED", color = Color(0xFF81898D), fontSize = 9.sp, textAlign = TextAlign.Center)
+            Text("COMMAND ROUTING ACTIVE · DEVICE CODES NOT YET VERIFIED", color = Color(0xFF81898D), fontSize = 9.sp, textAlign = TextAlign.Center)
         }
     }
 }
