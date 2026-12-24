@@ -26,3 +26,11 @@ The GitHub Actions workflow installs the Android SDK and Gradle, then runs `grad
 ## Important
 
 The current remote screen is a prototype interface only. It does not yet control the television or set-top box. A transport will only be labelled functional after repeatable tests on identified hardware.
+
+## Remote-control system architecture
+
+The app now defines a protocol-independent command model and a transport interface in
+`app/src/main/java/com/remotex/app/remote/RemoteControlSystem.kt`. The default transport
+is deliberately unconfigured and reports that no signal was sent. A hardware-specific
+transport must only be added after the exact set-top box model and supported receiver
+protocol are verified. The command model is not proof of device connectivity.
