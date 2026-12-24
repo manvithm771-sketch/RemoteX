@@ -53,6 +53,7 @@ private fun RemoteXApp() {
     val emitter = remember(context) { AndroidIrEmitter(context) }
     val remoteSystem = remember(emitter) { RemoteControlSystem(AndroidIrRemoteTransport(emitter)) }
     val hasIrEmitter = remember(emitter) { emitter.hasEmitter() }
+    val irCarrierRanges = remember(emitter) { emitter.supportedCarrierRanges() }
     var lastAction by remember { mutableStateOf("GSH7851 control system initialized · command codes not learned") }
     fun send(command: RemoteCommand) {
         lastAction = remoteSystem.execute(command).message
@@ -136,15 +137,18 @@ private fun RemoteXApp() {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) { RemoteKey("⌃", "CH", Modifier.fillMaxWidth(), rounded = 30.dp, fontSize = 20) { send(RemoteCommand.CHANNEL_UP) }; Spacer(Modifier.height(8.dp)); RemoteKey("⌄", "", Modifier.fillMaxWidth(), rounded = 30.dp, fontSize = 20) { send(RemoteCommand.CHANNEL_DOWN) } }
                 }
                 Spacer(Modifier.height(14.dp))
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     RemoteKey("▶Ⅱ", "TMS", Modifier.weight(1f)) { send(RemoteCommand.TMS_PLAY_PAUSE) }
                     RemoteKey("■", "STOP", Modifier.weight(1f)) { send(RemoteCommand.STOP) }
-                }
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFFC94C55)) { send(RemoteCommand.RED) }
                     RemoteKey("◀◀", "REW", Modifier.weight(1f)) { send(RemoteCommand.REWIND) }
                     RemoteKey("▶▶", "FF", Modifier.weight(1f)) { send(RemoteCommand.FAST_FORWARD) }
-                    RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFF18A77B)) { send(RemoteCommand.GREEN) }
+                }
+                Spacer(Modifier.height(8.dp))
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    RemoteKey("●", "RED", Modifier.weight(1f), accent = Color(0xFFC94C55)) { send(RemoteCommand.RED) }
+                    RemoteKey("●", "YELLOW", Modifier.weight(1f), accent = Color(0xFFE3C344)) { send(RemoteCommand.YELLOW) }
+                    RemoteKey("●", "BLUE", Modifier.weight(1f), accent = Color(0xFF315CCB)) { send(RemoteCommand.BLUE) }
+                    RemoteKey("●", "GREEN", Modifier.weight(1f), accent = Color(0xFF18A77B)) { send(RemoteCommand.GREEN) }
                 }
                 Spacer(Modifier.height(26.dp))
                 Text("SUN", color = Color(0xFFE5E8E8), fontSize = 38.sp, fontWeight = FontWeight.Black, letterSpacing = (-2).sp)
@@ -155,6 +159,13 @@ private fun RemoteXApp() {
             }
             Spacer(Modifier.height(12.dp))
             Text(lastAction, color = Color(0xFFB9C0C4), fontSize = 11.sp, textAlign = TextAlign.Center)
+            Text("TARGET: SUN DIRECT · PADGET GSH7851", color = Color(0xFFB9C0C4), fontSize = 10.sp, textAlign = TextAlign.Center)
+            Text("TRANSPORT: ANDROID CONSUMER IR", color = Color(0xFF81898D), fontSize = 9.sp, textAlign = TextAlign.Center)
+            Text(
+                if (irCarrierRanges.isEmpty()) "CARRIER RANGE: NOT REPORTED BY DEVICE"
+                else "CARRIER RANGE: " + irCarrierRanges.joinToString { "${it.first / 1000}-${it.second / 1000} kHz" },
+                color = Color(0xFF81898D), fontSize = 9.sp, textAlign = TextAlign.Center
+            )
             Spacer(Modifier.height(8.dp))
             Text(
                 if (hasIrEmitter) "IR HARDWARE DETECTED · COMMAND CODES NOT YET LEARNED"
