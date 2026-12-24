@@ -1,6 +1,8 @@
 package com.remotex.app
 
 import android.os.Bundle
+import androidx.compose.ui.platform.LocalContext
+import com.remotex.app.remote.ir.AndroidIrEmitter
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -44,6 +46,8 @@ class MainActivity : ComponentActivity() {
 
 @Composable
 private fun RemoteXApp() {
+    val context = LocalContext.current
+    val hasIrEmitter = remember(context) { AndroidIrEmitter(context).hasEmitter() }
     var lastAction by remember { mutableStateOf("Sun Direct remote layout · research prototype") }
     Surface(Modifier.fillMaxSize(), color = Color(0xFF17191B)) {
         Column(
@@ -143,6 +147,14 @@ private fun RemoteXApp() {
             }
             Spacer(Modifier.height(12.dp))
             Text(lastAction, color = Color(0xFFB9C0C4), fontSize = 11.sp, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(8.dp))
+            Text(
+                if (hasIrEmitter) "IR HARDWARE DETECTED · COMMAND CODES NOT YET LEARNED"
+                else "NO BUILT-IN IR TRANSMITTER DETECTED · IR CANNOT BE SENT FROM THIS PHONE",
+                color = if (hasIrEmitter) Color(0xFF8BC9A6) else Color(0xFFFFB66E),
+                fontSize = 9.sp,
+                textAlign = TextAlign.Center
+            )
             Spacer(Modifier.height(10.dp))
             Text("BUTTONS ARE VISUAL ONLY · CONTROL TRANSPORT NOT CONNECTED", color = Color(0xFF81898D), fontSize = 9.sp, textAlign = TextAlign.Center)
         }
