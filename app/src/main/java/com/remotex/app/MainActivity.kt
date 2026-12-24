@@ -2,7 +2,10 @@ package com.remotex.app
 
 import android.os.Bundle
 import androidx.compose.ui.platform.LocalContext
+import com.remotex.app.remote.RemoteCommand
+import com.remotex.app.remote.RemoteControlSystem
 import com.remotex.app.remote.ir.AndroidIrEmitter
+import com.remotex.app.remote.ir.AndroidIrRemoteTransport
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.background
@@ -47,8 +50,13 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun RemoteXApp() {
     val context = LocalContext.current
-    val hasIrEmitter = remember(context) { AndroidIrEmitter(context).hasEmitter() }
-    var lastAction by remember { mutableStateOf("Sun Direct remote layout · research prototype") }
+    val emitter = remember(context) { AndroidIrEmitter(context) }
+    val remoteSystem = remember(emitter) { RemoteControlSystem(AndroidIrRemoteTransport(emitter)) }
+    val hasIrEmitter = remember(emitter) { emitter.hasEmitter() }
+    var lastAction by remember { mutableStateOf("GSH7851 control system initialized · command codes not learned") }
+    fun send(command: RemoteCommand) {
+        lastAction = remoteSystem.execute(command).message
+    }
     Surface(Modifier.fillMaxSize(), color = Color(0xFF17191B)) {
         Column(
             Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp, vertical = 18.dp),
@@ -65,78 +73,78 @@ private fun RemoteXApp() {
                 horizontalAlignment = Alignment.CenterHorizontally
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    RemoteKey("×", "MUTE", Modifier.weight(1f), accent = Color(0xFF202326)) { lastAction = "Mute selected · transport not connected" }
+                    RemoteKey("×", "MUTE", Modifier.weight(1f), accent = Color(0xFF202326)) { send(RemoteCommand.MUTE) }
                     Spacer(Modifier.width(86.dp))
-                    RemoteKey("⏻", "POWER", Modifier.weight(1f), accent = Color(0xFFB33F43)) { lastAction = "Power selected · transport not connected" }
+                    RemoteKey("⏻", "POWER", Modifier.weight(1f), accent = Color(0xFFB33F43)) { send(RemoteCommand.POWER) }
                 }
                 Spacer(Modifier.height(17.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(7.dp)) {
-                    RemoteKey("MEDIA", "", Modifier.weight(1f)) { lastAction = "Media selected · transport not connected" }
-                    RemoteKey("RECALL", "", Modifier.weight(1f)) { lastAction = "Recall selected · transport not connected" }
-                    RemoteKey("GUIDE", "", Modifier.weight(1f)) { lastAction = "Guide selected · transport not connected" }
+                    RemoteKey("MEDIA", "", Modifier.weight(1f)) { send(RemoteCommand.MEDIA) }
+                    RemoteKey("RECALL", "", Modifier.weight(1f)) { send(RemoteCommand.RECALL) }
+                    RemoteKey("GUIDE", "", Modifier.weight(1f)) { send(RemoteCommand.GUIDE) }
                 }
                 Spacer(Modifier.height(17.dp))
                 for (row in listOf(listOf("1", "2", "3"), listOf("4", "5", "6"), listOf("7", "8", "9"))) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                        row.forEach { n -> RemoteKey(n, "", Modifier.weight(1f)) { lastAction = "Number $n selected · transport not connected" } }
+                        row.forEach { n -> RemoteKey(n, "", Modifier.weight(1f)) { send(RemoteCommand.valueOf("DIGIT_$n")) } }
                     }
                     Spacer(Modifier.height(12.dp))
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RemoteKey("●", "TV/RADIO", Modifier.weight(1f)) { lastAction = "TV/Radio selected · transport not connected" }
+                    RemoteKey("●", "TV/RADIO", Modifier.weight(1f)) { send(RemoteCommand.TV_RADIO) }
                     RemoteKey("0", "", Modifier.weight(1f)) { lastAction = "Number 0 selected · transport not connected" }
-                    RemoteKey("●", "REMINDER", Modifier.weight(1f)) { lastAction = "Reminder selected · transport not connected" }
+                    RemoteKey("●", "REMINDER", Modifier.weight(1f)) { send(RemoteCommand.REMINDER) }
                 }
                 Spacer(Modifier.height(15.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    RemoteKey("FAV", "", Modifier.weight(1f)) { lastAction = "Favourite selected · transport not connected" }
+                    RemoteKey("FAV", "", Modifier.weight(1f)) { send(RemoteCommand.FAVOURITE) }
                     Spacer(Modifier.width(90.dp))
-                    RemoteKey("INFO", "", Modifier.weight(1f)) { lastAction = "Info selected · transport not connected" }
+                    RemoteKey("INFO", "", Modifier.weight(1f)) { send(RemoteCommand.INFO) }
                 }
                 Spacer(Modifier.height(16.dp))
                 // Four-way navigation cluster
-                RemoteKey("▲", "", Modifier.fillMaxWidth(0.48f).height(57.dp), rounded = 48.dp) { lastAction = "Up selected · transport not connected" }
+                RemoteKey("▲", "", Modifier.fillMaxWidth(0.48f).height(57.dp), rounded = 48.dp) { send(RemoteCommand.UP) }
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Center) {
-                    RemoteKey("◀", "", Modifier.weight(1f).height(92.dp), rounded = 42.dp) { lastAction = "Left selected · transport not connected" }
+                    RemoteKey("◀", "", Modifier.weight(1f).height(92.dp), rounded = 42.dp) { send(RemoteCommand.LEFT) }
                     Spacer(Modifier.width(10.dp))
                     Box(Modifier.size(72.dp).background(Key, CircleShape).border(3.dp, KeyEdge, CircleShape), contentAlignment = Alignment.Center) {
-                        Button(onClick = { lastAction = "OK selected · transport not connected" }, modifier = Modifier.size(62.dp), shape = CircleShape,
+                        Button(onClick = { send(RemoteCommand.OK) }, modifier = Modifier.size(62.dp), shape = CircleShape,
                             colors = ButtonDefaults.buttonColors(containerColor = Key, contentColor = Letter), contentPadding = PaddingValues(0.dp)) {
                             Text("OK", fontSize = 17.sp, fontWeight = FontWeight.Bold)
                         }
                     }
                     Spacer(Modifier.width(10.dp))
-                    RemoteKey("▶", "", Modifier.weight(1f).height(92.dp), rounded = 42.dp) { lastAction = "Right selected · transport not connected" }
+                    RemoteKey("▶", "", Modifier.weight(1f).height(92.dp), rounded = 42.dp) { send(RemoteCommand.RIGHT) }
                 }
-                RemoteKey("▼", "", Modifier.fillMaxWidth(0.48f).height(57.dp), rounded = 48.dp) { lastAction = "Down selected · transport not connected" }
+                RemoteKey("▼", "", Modifier.fillMaxWidth(0.48f).height(57.dp), rounded = 48.dp) { send(RemoteCommand.DOWN) }
                 Spacer(Modifier.height(15.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                    RemoteKey("MENU", "", Modifier.weight(1f)) { lastAction = "Menu selected · transport not connected" }
+                    RemoteKey("MENU", "", Modifier.weight(1f)) { send(RemoteCommand.MENU) }
                     Spacer(Modifier.width(100.dp))
-                    RemoteKey("EXIT", "", Modifier.weight(1f)) { lastAction = "Exit selected · transport not connected" }
+                    RemoteKey("EXIT", "", Modifier.weight(1f)) { send(RemoteCommand.EXIT) }
                 }
                 Spacer(Modifier.height(15.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                    RemoteKey("＋\nVOL\n－", "", Modifier.weight(1f).height(142.dp), rounded = 30.dp, fontSize = 22) { lastAction = "Volume control selected · transport not connected" }
+                    RemoteKey("＋\nVOL\n－", "", Modifier.weight(1f).height(142.dp), rounded = 30.dp, fontSize = 22) { send(RemoteCommand.VOLUME_UP) }
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        RemoteKey("LANG", "", Modifier.fillMaxWidth()) { lastAction = "Language selected · transport not connected" }
+                        RemoteKey("LANG", "", Modifier.fillMaxWidth()) { send(RemoteCommand.LANGUAGE) }
                         Spacer(Modifier.height(7.dp))
-                        RemoteKey("◖)))", "AUDIO", Modifier.fillMaxWidth()) { lastAction = "Audio selected · transport not connected" }
+                        RemoteKey("◖)))", "AUDIO", Modifier.fillMaxWidth()) { send(RemoteCommand.AUDIO) }
                         Spacer(Modifier.height(7.dp))
-                        RemoteKey("REC", "", Modifier.fillMaxWidth()) { lastAction = "Record selected · transport not connected" }
+                        RemoteKey("REC", "", Modifier.fillMaxWidth()) { send(RemoteCommand.RECORD) }
                     }
-                    RemoteKey("⌃\nCH\n⌄", "", Modifier.weight(1f).height(142.dp), rounded = 30.dp, fontSize = 22) { lastAction = "Channel control selected · transport not connected" }
+                    RemoteKey("⌃\nCH\n⌄", "", Modifier.weight(1f).height(142.dp), rounded = 30.dp, fontSize = 22) { send(RemoteCommand.CHANNEL_UP) }
                 }
                 Spacer(Modifier.height(14.dp))
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(14.dp)) {
-                    RemoteKey("▶Ⅱ", "TMS", Modifier.weight(1f)) { lastAction = "TMS selected · transport not connected" }
-                    RemoteKey("■", "STOP", Modifier.weight(1f)) { lastAction = "Stop selected · transport not connected" }
+                    RemoteKey("▶Ⅱ", "TMS", Modifier.weight(1f)) { send(RemoteCommand.TMS_PLAY_PAUSE) }
+                    RemoteKey("■", "STOP", Modifier.weight(1f)) { send(RemoteCommand.STOP) }
                 }
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFFC94C55)) { lastAction = "Red key selected · transport not connected" }
-                    RemoteKey("◀◀", "REW", Modifier.weight(1f), accent = Color(0xFFE3C344)) { lastAction = "Rewind selected · transport not connected" }
-                    RemoteKey("▶▶", "FF", Modifier.weight(1f), accent = Color(0xFF315CCB)) { lastAction = "Fast-forward selected · transport not connected" }
-                    RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFF18A77B)) { lastAction = "Green key selected · transport not connected" }
+                    RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFFC94C55)) { send(RemoteCommand.RED) }
+                    RemoteKey("◀◀", "REW", Modifier.weight(1f), accent = Color(0xFFE3C344)) { send(RemoteCommand.REWIND) }
+                    RemoteKey("▶▶", "FF", Modifier.weight(1f), accent = Color(0xFF315CCB)) { send(RemoteCommand.FAST_FORWARD) }
+                    RemoteKey("●", "", Modifier.weight(1f), accent = Color(0xFF18A77B)) { send(RemoteCommand.GREEN) }
                 }
                 Spacer(Modifier.height(26.dp))
                 Text("SUN", color = Color(0xFFE5E8E8), fontSize = 38.sp, fontWeight = FontWeight.Black, letterSpacing = (-2).sp)
