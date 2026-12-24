@@ -42,3 +42,17 @@ An Android `ConsumerIrManager` adapter has been added at
 an IR emitter exists and can transmit a supplied, validated raw waveform. It does not
 contain GSH7851 codes. Phones without an IR emitter will report hardware unavailable;
 software cannot create the missing physical transmitter.
+
+
+## Current control-engine status
+
+- Every remote UI key is routed through `RemoteControlSystem` into a transport adapter.
+- The Android IR adapter checks hardware availability, validates carrier frequency and alternating mark/space timings, and checks the phone's reported carrier-frequency ranges when available.
+- The GSH7851 IR command table is intentionally empty. No GSH7851 waveform has been measured or verified, so the app refuses to send guessed codes.
+- A successful Android IR API call would only confirm that Android accepted the transmit request; it would not prove that the receiver responded.
+- The Galaxy A07's on-device capability check is authoritative for IR availability. If it reports no emitter, this IR path cannot transmit from the phone itself.
+- Bluetooth / HDMI-CEC / acoustic / optical paths remain research candidates, not working transports. Each requires evidence that the exact receiver can receive and interpret commands over that interface.
+
+## Build verification
+
+A build is considered verified only when the GitHub Actions Android Build workflow completes successfully and publishes the debug APK artifact. A commit alone is not evidence of a successful build.
