@@ -10,7 +10,7 @@ sealed class IrResult {
     data class Failed(val reason: String) : IrResult()
 }
 
-/** Thin adapter over Android Consumer IR. Transmitted means Android accepted the API request, not that the receiver reacted. */
+/** Android Consumer IR adapter. API acceptance does not prove the receiver reacted. */
 class AndroidIrEmitter(context: Context) {
     private val manager = context.getSystemService(Context.CONSUMER_IR_SERVICE) as? ConsumerIrManager
 
@@ -19,11 +19,8 @@ class AndroidIrEmitter(context: Context) {
     fun supportedCarrierRanges(): List<Pair<Int, Int>> {
         val irManager = manager ?: return emptyList()
         if (!irManager.hasIrEmitter()) return emptyList()
-        return try {
-            irManager.carrierFrequencies?.map { it.minFrequency to it.maxFrequency }.orEmpty()
-        } catch (_: RuntimeException) {
-            emptyList()
-        }
+        return try { irManager.carrierFrequencies?.map { it.minFrequency to it.maxFrequency }.orEmpty() }
+        catch (_: RuntimeException) { emptyList() }
     }
 
     fun transmit(frequencyHz: Int, patternMicros: IntArray): IrResult {
@@ -40,10 +37,10 @@ class AndroidIrEmitter(context: Context) {
         return try {
             irManager.transmit(frequencyHz, patternMicros)
             IrResult.Transmitted
-        } catch (error: RuntimeException) {
-            IrResult.Failed(error.message ?: "Android IR transmission failed.")
         } catch (error: SecurityException) {
             IrResult.Failed(error.message ?: "IR permission was denied.")
+        } catch (error: RuntimeException) {
+            IrResult.Failed(error.message ?: "Android IR transmission failed.")
         }
     }
 }
